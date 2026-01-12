@@ -1,0 +1,27 @@
+{
+  "name": "schemaweaver",
+  "version": "1.0.0",
+  "description": "SchemaWeaver - A web application to create database schema diagrams from text descriptions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "serve": "npx serve ."
+  },
+  "keywords": [
+    "schemaweaver",
+    "database",
+    "diagram",
+    "ER diagram",
+    "schema",
+    "visualization"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "id": "1768173945816",
+  "name": "Users, Posts, Comments (+2 more)",
+  "createdAt": "2026-01-11T23:25:45.816Z",
+  "updatedAt": "2026-01-11T23:25:45.877Z",
+  "schemaText": "Table Users\n  id: integer, primary key\n  email: varchar, unique\n  username: varchar\n  password_hash: varchar\n  created_at: datetime\n  updated_at: datetime\n\nTable Posts\n  id: integer, primary key\n  title: varchar\n  content: text\n  status: varchar\n  user_id: integer, foreign key -> Users.id\n  created_at: datetime\n  updated_at: datetime\n\nTable Comments\n  id: integer, primary key\n  content: text\n  user_id: integer, foreign key -> Users.id\n  post_id: integer, foreign key -> Posts.id\n  created_at: datetime\n\nTable Tags\n  id: integer, primary key\n  name: varchar, unique\n  slug: varchar, unique\n\nTable PostTags\n  id: integer, primary key\n  post_id: integer, foreign key -> Posts.id\n  tag_id: integer, foreign key -> Tags.id",
+  "prompts": [
+    {
+      "timestamp": "2026-01-11T23:25:45.817Z",
+      "prompt": "Table Users\n  id: integer, primary key\n  email: varchar, unique\n  username: varchar\n  password_hash: varchar\n  created_at: datetime\n  updated_at: datetime\n\nTable Posts\n  id: integer, primary key\n  title: varchar\n  content: text\n  status: varchar\n  user_id: integer, foreign key -> Users.id\n  created_at: datetime\n  updated_at: datetime\n\nTable Comments\n  id: integer, primary key\n  content: text\n  user_id: integer, foreign key -> Users.id\n  post_id: integer, foreign key -> Posts.id\n  created_at: datetime\n\nTable Tags\n  id: integer, primary key\n  name: varchar, unique\n  slug: varchar, unique\n\nTable PostTags\n  id: integer, primary key\n  post_id: integer, foreign key -> Posts.id\n  tag_id: integer, foreign key -> Tags.id",
+      "output": {
+        "tableCount": 5,
+        "relationshipCount": 5,
+        "tableNames": [
+          "Users",
+          "Posts",
+          "Comments",
+          "Tags",
+          "PostTags"
+        ]
+      }
+    }
+  ],
+  "positions": {
+    "Users": {
+      "x": -66.38195674768599,
+      "y": -122.07540385582057
+    },
+    "Tags": {
+      "x": 576.6237194615626,
+      "y": -126.29593921403365
+    },
+    "Posts": {
+      "x": -140.86585154577196,
+      "y": 228.3815873773531
+    },
+    "Comments": {
+      "x": 304.6987539470505,
+      "y": 305.1019380504
+    },
+    "PostTags": {
+      "x": 714.7688509639553,
+      "y": 63.74157802871024
+    }
+  },
+  "waypoints": {
+    "PostTags-Posts": {
+      "startOffset": null,
+      "midPoint": {
+        "x": 514.100475442642,
+        "y": 295.67489907363426
+      },
+      "endOffset": null
+    },
+    "Comments-Posts": {
+      "startOffset": {
+        "x": 308.6647115651317,
+        "y": 442.8310136241912
+      },
+      "midPoint": {
+        "x": 144.02470221648875,
+        "y": 441.3740223910174
+      },
+      "endOffset": {
+        "x": 81.37407919001397,
+        "y": 308.78782017219874
+      }
+    },
+    "Posts-Users": {
+      "startOffset": {
+        "x": 307.2077203319579,
+        "y": 358.325522100109
+      },
+      "midPoint": {
+        "x": 195.01939537757283,
+        "y": 215.54038124907348
+      },
+      "endOffset": {
+        "x": -68.69601782689071,
+        "y": -62.744944287128384
+      }
+    },
+    "Comments-Users": {
+      "startOffset": null,
+      "midPoint": null,
+      "endOffset": {
+        "x": 149.85266714918407,
+        "y": -74.40087415251904
+      }
+    },
+    "PostTags-Tags": {
+      "startOffset": null,
+      "midPoint": {
+        "x": 512.6434842094682,
+        "y": 81.49718779708097
+      },
+      "endOffset": {
+        "x": 591.3210108008551,
+        "y": -70.02990045299754
+      }
+    }
+  },
+  "zoom": 0.6863459279858901,
+  "pan": {
+    "x": 319.14923210433255,
+    "y": 150.73139350731273
+  },
+  "styles": {
+    "table": {
+      "headerBg": "#4F46E5",
+      "headerText": "#FFFFFF",
+      "bodyBg": "#FFFFFF",
+      "bodyText": "#1F2937",
+      "border": "#E5E7EB",
+      "borderRadius": 8,
+      "shadow": "rgba(0, 0, 0, 0.1)",
+      "width": 220,
+      "headerHeight": 36,
+      "rowHeight": 28,
+      "padding": 12,
+      "fontSize": 13,
+      "headerFontSize": 14,
+      "fontFamily": "system"
+    },
+    "column": {
+      "pkColor": "#F59E0B",
+      "fkColor": "#3B82F6",
+      "typeColor": "#6B7280",
+      "iconSize": 14
+    },
+    "relationship": {
+      "lineColor": "#9CA3AF",
+      "lineWidth": 2,
+      "arrowSize": 10
+    }
+  }
+}

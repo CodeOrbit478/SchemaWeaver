@@ -1,0 +1,81 @@
+{
+  "id": "1768112612542",
+  "name": "Users, Posts, Comments (+2 more)",
+  "createdAt": "2026-01-11T06:23:32.542Z",
+  "updatedAt": "2026-01-11T06:23:32.578Z",
+  "schemaText": "Table Users\n  id: integer, primary key\n  email: varchar, unique\n  username: varchar\n  password_hash: varchar\n  created_at: datetime\n  updated_at: datetime\n\nTable Posts\n  id: integer, primary key\n  title: varchar\n  content: text\n  status: varchar\n  user_id: integer, foreign key -> Users.id\n  created_at: datetime\n  updated_at: datetime\n\nTable Comments\n  id: integer, primary key\n  content: text\n  user_id: integer, foreign key -> Users.id\n  post_id: integer, foreign key -> Posts.id\n  created_at: datetime\n\nTable Tags\n  id: integer, primary key\n  name: varchar, unique\n  slug: varchar, unique\n\nTable PostTags\n  id: integer, primary key\n  post_id: integer, foreign key -> Posts.id\n  tag_id: integer, foreign key -> Tags.id",
+  "prompts": [
+    {
+      "timestamp": "2026-01-11T06:23:32.544Z",
+      "prompt": "Table Users\n  id: integer, primary key\n  email: varchar, unique\n  username: varchar\n  password_hash: varchar\n  created_at: datetime\n  updated_at: datetime\n\nTable Posts\n  id: integer, primary key\n  title: varchar\n  content: text\n  status: varchar\n  user_id: integer, foreign key -> Users.id\n  created_at: datetime\n  updated_at: datetime\n\nTable Comments\n  id: integer, primary key\n  content: text\n  user_id: integer, foreign key -> Users.id\n  post_id: integer, foreign key -> Posts.id\n  created_at: datetime\n\nTable Tags\n  id: integer, primary key\n  name: varchar, unique\n  slug: varchar, unique\n\nTable PostTags\n  id: integer, primary key\n  post_id: integer, foreign key -> Posts.id\n  tag_id: integer, foreign key -> Tags.id",
+      "output": {
+        "tableCount": 5,
+        "relationshipCount": 5,
+        "tableNames": [
+          "Users",
+          "Posts",
+          "Comments",
+          "Tags",
+          "PostTags"
+        ]
+      }
+    }
+  ],
+  "positions": {
+    "Users": {
+      "x": 210,
+      "y": 50
+    },
+    "Tags": {
+      "x": 530,
+      "y": 50
+    },
+    "Posts": {
+      "x": 50,
+      "y": 326
+    },
+    "Comments": {
+      "x": 370,
+      "y": 326
+    },
+    "PostTags": {
+      "x": 690,
+      "y": 326
+    }
+  },
+  "waypoints": {},
+  "zoom": 1,
+  "pan": {
+    "x": 0,
+    "y": 0
+  },
+  "styles": {
+    "table": {
+      "headerBg": "#4F46E5",
+      "headerText": "#FFFFFF",
+      "bodyBg": "#FFFFFF",
+      "bodyText": "#1F2937",
+      "border": "#E5E7EB",
+      "borderRadius": 8,
+      "shadow": "rgba(0, 0, 0, 0.1)",
+      "width": 220,
+      "headerHeight": 36,
+      "rowHeight": 28,
+      "padding": 12,
+      "fontSize": 13,
+      "headerFontSize": 14,
+      "fontFamily": "system"
+    },
+    "column": {
+      "pkColor": "#F59E0B",
+      "fkColor": "#3B82F6",
+      "typeColor": "#6B7280",
+      "iconSize": 14
+    },
+    "relationship": {
+      "lineColor": "#9CA3AF",
+      "lineWidth": 2,
+      "arrowSize": 10
+    }
+  }
+}

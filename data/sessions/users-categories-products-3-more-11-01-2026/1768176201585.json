@@ -1,0 +1,151 @@
+{
+  "id": "1768176201585",
+  "name": "Users, Categories, Products (+3 more)",
+  "createdAt": "2026-01-12T00:03:21.585Z",
+  "updatedAt": "2026-01-12T00:03:21.616Z",
+  "schemaText": "Table Users\n\nid: integer, primary key\nfirst_name: varchar\nlast_name: varchar\nemail: varchar, unique\npassword_hash: varchar\nphone: varchar\ncreated_at: datetime\n\nTable Categories\n\nid: integer, primary key\nname: varchar\ndescription: varchar\n\nTable Products\n\nid: integer, primary key\nname: varchar\ndescription: text\nprice: decimal\nstock_quantity: integer\ncategory_id: integer, foreign key → Categories.id\ncreated_at: datetime\n\nTable Orders\n\nid: integer, primary key\nuser_id: integer, foreign key → Users.id\nstatus: varchar\ntotal_amount: decimal\ncreated_at: datetime\n\nTable OrderItems\n\nid: integer, primary key\norder_id: integer, foreign key → Orders.id\nproduct_id: integer, foreign key → Products.id\nquantity: integer\nprice: decimal\n\nTable Payments\n\nid: integer, primary key\norder_id: integer, foreign key → Orders.id\npayment_method: varchar\npayment_status: varchar\namount: decimal",
+  "prompts": [
+    {
+      "timestamp": "2026-01-12T00:03:21.586Z",
+      "prompt": "Table Users\n\nid: integer, primary key\nfirst_name: varchar\nlast_name: varchar\nemail: varchar, unique\npassword_hash: varchar\nphone: varchar\ncreated_at: datetime\n\nTable Categories\n\nid: integer, primary key\nname: varchar\ndescription: varchar\n\nTable Products\n\nid: integer, primary key\nname: varchar\ndescription: text\nprice: decimal\nstock_quantity: integer\ncategory_id: integer, foreign key → Categories.id\ncreated_at: datetime\n\nTable Orders\n\nid: integer, primary key\nuser_id: integer, foreign key → Users.id\nstatus: varchar\ntotal_amount: decimal\ncreated_at: datetime\n\nTable OrderItems\n\nid: integer, primary key\norder_id: integer, foreign key → Orders.id\nproduct_id: integer, foreign key → Products.id\nquantity: integer\nprice: decimal\n\nTable Payments\n\nid: integer, primary key\norder_id: integer, foreign key → Orders.id\npayment_method: varchar\npayment_status: varchar\namount: decimal",
+      "output": {
+        "tableCount": 6,
+        "relationshipCount": 5,
+        "tableNames": [
+          "Users",
+          "Categories",
+          "Products",
+          "Orders",
+          "OrderItems",
+          "Payments"
+        ]
+      }
+    }
+  ],
+  "positions": {
+    "Users": {
+      "x": 39.24556718976277,
+      "y": -8.301271088847379
+    },
+    "Categories": {
+      "x": 356.26480453645445,
+      "y": -12.37671436987111
+    },
+    "Orders": {
+      "x": 10.717464222596703,
+      "y": 267.7746742274239
+    },
+    "Products": {
+      "x": 566.8293740560132,
+      "y": 246.0389767286307
+    },
+    "Payments": {
+      "x": -65.35747702317957,
+      "y": 532.9827707942986
+    },
+    "OrderItems": {
+      "x": 280.18986329067803,
+      "y": 508.5301111081561
+    }
+  },
+  "waypoints": {
+    "Orders-Users": {
+      "startOffset": {
+        "dx": -217.94916999566829,
+        "dy": 4.165387509304651
+      },
+      "midPoint": {
+        "x": -44.28791170740373,
+        "y": 180.12992502740664
+      },
+      "endOffset": {
+        "dx": -219.30765108934284,
+        "dy": -2.8508376259017894
+      }
+    },
+    "OrderItems-Products": {
+      "startOffset": {
+        "dx": -2.4438186219263116,
+        "dy": -2.4031982922344923
+      },
+      "midPoint": {
+        "x": 531.7080720106161,
+        "y": 405.6377865773861
+      },
+      "endOffset": {
+        "dx": 6.991611858514716,
+        "dy": -3.155120926234247
+      }
+    },
+    "Products-Categories": {
+      "startOffset": {
+        "dx": 217.5561813780737,
+        "dy": 2.202356096945209
+      },
+      "midPoint": {
+        "x": 837.3663180873956,
+        "y": 214.091952369271
+      },
+      "endOffset": {
+        "dx": 217.55618137807357,
+        "dy": 3.941567842471102
+      }
+    },
+    "Payments-Orders": {
+      "startOffset": {
+        "dx": -219.30765108934278,
+        "dy": 2.5026231152975242
+      },
+      "midPoint": {
+        "x": -87.75930670499014,
+        "y": 409.7132298584098
+      },
+      "endOffset": {
+        "dx": -217.94916999566826,
+        "dy": -4.513602019908831
+      }
+    },
+    "OrderItems-Orders": {
+      "startOffset": null,
+      "midPoint": null,
+      "endOffset": {
+        "dx": 3.4832482732875008,
+        "dy": 2.278803448464032
+      }
+    }
+  },
+  "zoom": 0.7361162438375094,
+  "pan": {
+    "x": 232.6010512134613,
+    "y": 45.07009268023387
+  },
+  "styles": {
+    "table": {
+      "headerBg": "#4F46E5",
+      "headerText": "#FFFFFF",
+      "bodyBg": "#FFFFFF",
+      "bodyText": "#1F2937",
+      "border": "#E5E7EB",
+      "borderRadius": 8,
+      "shadow": "rgba(0, 0, 0, 0.1)",
+      "width": 220,
+      "headerHeight": 36,
+      "rowHeight": 28,
+      "padding": 12,
+      "fontSize": 13,
+      "headerFontSize": 14,
+      "fontFamily": "system"
+    },
+    "column": {
+      "pkColor": "#F59E0B",
+      "fkColor": "#3B82F6",
+      "typeColor": "#6B7280",
+      "iconSize": 14
+    },
+    "relationship": {
+      "lineColor": "#9CA3AF",
+      "lineWidth": 2,
+      "arrowSize": 10
+    }
+  }
+}

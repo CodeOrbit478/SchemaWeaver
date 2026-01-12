@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SchemaWeaver - Database Diagram Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <h1>SchemaWeaver</h1>
+        <p>Create ER diagrams from text descriptions</p>
+    </header>
+
+    <main class="container">
+        <div class="panel input-panel">
+            <div class="panel-header">
+                <h2>Schema Definition</h2>
+                <div class="header-controls">
+                    <button id="newSessionBtn" class="btn btn-secondary" title="Start New Session">New</button>
+                    <button id="exampleBtn" class="btn btn-secondary">Load Example</button>
+                    <div class="session-dropdown-wrapper">
+                        <button id="sessionHistoryBtn" class="btn btn-secondary" title="Session History">History &#9662;</button>
+                        <div id="sessionHistoryDropdown" class="session-dropdown">
+                            <div id="sessionDropdownEmpty" class="dropdown-empty">No saved sessions</div>
+                            <div id="sessionDropdownList" class="dropdown-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-content">
+                <textarea id="schemaInput" placeholder="Enter your database schema description here...
+
+Example syntax:
+
+Table Users
+  id: integer, primary key
+  email: string, unique
+  name: string
+  created_at: datetime
+
+Table Posts
+  id: integer, primary key
+  title: string
+  content: text
+  user_id: integer, foreign key -> Users.id
+  created_at: datetime
+
+Table Comments
+  id: integer, primary key
+  content: text
+  user_id: integer, foreign key -> Users.id
+  post_id: integer, foreign key -> Posts.id
+  created_at: datetime
+
+Or use natural language:
+
+Create a users table with id, email, name, and timestamps
+Create a posts table with id, title, content, and a reference to users
+Create a comments table linking users and posts"></textarea>
+            </div>
+            <div class="panel-footer">
+                <button id="clearBtn" class="btn btn-secondary">Clear</button>
+                <button id="exportBtn" class="btn btn-secondary">Export PNG</button>
+                <button id="generateSQLBtn" class="btn btn-primary">Generate SQL</button>
+                <button id="settingsBtn" class="btn btn-secondary" title="Diagram Settings">Settings</button>
+                <button id="saveSessionBtn" class="btn btn-secondary" title="Save Session">Save</button>
+                <button id="generateBtn" class="btn btn-primary">Generate Diagram</button>
+            </div>
+        </div>
+
+        <div class="resize-handle" id="resizeHandle"></div>
+
+        <div class="panel diagram-panel">
+            <div class="panel-header">
+                <h2>ER Diagram</h2>
+                <div class="zoom-controls">
+                    <button id="zoomOutBtn" class="btn btn-small">-</button>
+                    <span id="zoomLevel">100%</span>
+                    <button id="zoomInBtn" class="btn btn-small">+</button>
+                    <button id="resetZoomBtn" class="btn btn-small">Reset</button>
+                    <button id="resetLinesBtn" class="btn btn-small" title="Reset relationship lines to default positions">Reset Lines</button>
+                </div>
+            </div>
+            <div class="panel-content diagram-container" id="diagramContainer">
+                <canvas id="diagramCanvas"></canvas>
+                <div id="emptyState" class="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="8.5" y="14" width="7" height="7" rx="1"/>
+                        <line x1="6.5" y1="10" x2="6.5" y2="14"/>
+                        <line x1="6.5" y1="14" x2="8.5" y2="14"/>
+                        <line x1="17.5" y1="10" x2="17.5" y2="14"/>
+                        <line x1="17.5" y1="14" x2="15.5" y2="14"/>
+                    </svg>
+                    <p>Enter your schema definition and click "Generate Diagram"</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Drag tables to reposition. Double-click a table to edit. Drag line control points (green=start, blue=middle, orange=end) to adjust relationships.</p>
+    </footer>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content settings-modal">
+            <div class="modal-header">
+                <h2>Diagram Settings</h2>
+                <button id="closeSettingsBtn" class="btn btn-close">&times;</button>
+            </div>
+            <div class="modal-body settings-body">
+                <div class="settings-section">
+                    <h3>Table Colors</h3>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label for="headerBgColor">Header Background</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="headerBgColor" value="#4F46E5">
+                                <input type="text" id="headerBgColorText" value="#4F46E5" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label for="headerTextColor">Header Text</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="headerTextColor" value="#FFFFFF">
+                                <input type="text" id="headerTextColorText" value="#FFFFFF" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label for="bodyBgColor">Body Background</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="bodyBgColor" value="#FFFFFF">
+                                <input type="text" id="bodyBgColorText" value="#FFFFFF" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label for="bodyTextColor">Body Text</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="bodyTextColor" value="#1F2937">
+                                <input type="text" id="bodyTextColorText" value="#1F2937" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label for="borderColor">Border</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="borderColor" value="#E5E7EB">
+                                <input type="text" id="borderColorText" value="#E5E7EB" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label for="lineColor">Relationship Lines</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="lineColor" value="#9CA3AF">
+                                <input type="text" id="lineColorText" value="#9CA3AF" class="color-text-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Column Icons</h3>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label for="pkColor">Primary Key</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="pkColor" value="#F59E0B">
+                                <input type="text" id="pkColorText" value="#F59E0B" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label for="fkColor">Foreign Key</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="fkColor" value="#3B82F6">
+                                <input type="text" id="fkColorText" value="#3B82F6" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label for="typeColor">Type Text</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="typeColor" value="#6B7280">
+                                <input type="text" id="typeColorText" value="#6B7280" class="color-text-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Typography</h3>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label for="fontFamily">Font Family</label>
+                            <select id="fontFamily">
+                                <option value="system">System Default</option>
+                                <option value="Arial, sans-serif">Arial</option>
+                                <option value="Helvetica, sans-serif">Helvetica</option>
+                                <option value="Georgia, serif">Georgia</option>
+                                <option value="Times New Roman, serif">Times New Roman</option>
+                                <option value="Courier New, monospace">Courier New</option>
+                                <option value="Verdana, sans-serif">Verdana</option>
+                                <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
+                                <option value="Comic Sans MS, cursive">Comic Sans MS</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label for="headerFontSize">Header Font Size</label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="headerFontSize" value="14" min="10" max="24">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label for="bodyFontSize">Body Font Size</label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="bodyFontSize" value="13" min="10" max="20">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Table Dimensions</h3>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label for="tableWidth">Table Width</label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="tableWidth" value="220" min="150" max="400">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label for="borderRadius">Border Radius</label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="borderRadius" value="8" min="0" max="20">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label for="lineWidth">Line Width</label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="lineWidth" value="2" min="1" max="5" step="0.5">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Presets</h3>
+                    <div class="preset-buttons">
+                        <button class="btn btn-secondary btn-small" data-preset="default">Default</button>
+                        <button class="btn btn-secondary btn-small" data-preset="dark">Dark Mode</button>
+                        <button class="btn btn-secondary btn-small" data-preset="blueprint">Blueprint</button>
+                        <button class="btn btn-secondary btn-small" data-preset="pastel">Pastel</button>
+                        <button class="btn btn-secondary btn-small" data-preset="monochrome">Monochrome</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="resetSettingsBtn" class="btn btn-secondary">Reset to Default</button>
+                <button id="applySettingsBtn" class="btn btn-primary">Apply Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Edit Modal -->
+    <div id="tableEditModal" class="modal">
+        <div class="modal-content table-edit-modal">
+            <div class="modal-header">
+                <h2>Edit Table: <span id="editTableName"></span></h2>
+                <button id="closeTableEditBtn" class="btn btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-name-edit">
+                    <label for="tableNameInput">Table Name:</label>
+                    <input type="text" id="tableNameInput" class="text-input" placeholder="Table name">
+                </div>
+                <!-- Table Styling Section -->
+                <div class="table-styling-section">
+                    <h3>Table Styling</h3>
+                    <div class="styling-grid">
+                        <div class="styling-item">
+                            <label for="tableHeaderBgColor">Header Background</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="tableHeaderBgColor" value="#4F46E5">
+                                <input type="text" id="tableHeaderBgColorText" value="#4F46E5" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="styling-item">
+                            <label for="tableHeaderTextColor">Header Text</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="tableHeaderTextColor" value="#FFFFFF">
+                                <input type="text" id="tableHeaderTextColorText" value="#FFFFFF" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="styling-item">
+                            <label for="tableBodyBgColor">Body Background</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="tableBodyBgColor" value="#FFFFFF">
+                                <input type="text" id="tableBodyBgColorText" value="#FFFFFF" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="styling-item">
+                            <label for="tableBodyTextColor">Body Text</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="tableBodyTextColor" value="#1F2937">
+                                <input type="text" id="tableBodyTextColorText" value="#1F2937" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="styling-item">
+                            <label for="tableBorderColor">Border</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="tableBorderColor" value="#E5E7EB">
+                                <input type="text" id="tableBorderColorText" value="#E5E7EB" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="styling-item">
+                            <label for="tableRowLineColor">Row Lines</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="tableRowLineColor" value="#E5E7EB">
+                                <input type="text" id="tableRowLineColorText" value="#E5E7EB" class="color-text-input">
+                            </div>
+                        </div>
+                        <div class="styling-item">
+                            <label for="tableFontFamily">Font Family</label>
+                            <select id="tableFontFamily">
+                                <option value="">Use Global Setting</option>
+                                <option value="system">System Default</option>
+                                <option value="Arial, sans-serif">Arial</option>
+                                <option value="Helvetica, sans-serif">Helvetica</option>
+                                <option value="Georgia, serif">Georgia</option>
+                                <option value="Times New Roman, serif">Times New Roman</option>
+                                <option value="Courier New, monospace">Courier New</option>
+                                <option value="Verdana, sans-serif">Verdana</option>
+                                <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
+                                <option value="Comic Sans MS, cursive">Comic Sans MS</option>
+                            </select>
+                        </div>
+                        <div class="styling-item">
+                            <label for="tableRowLineWidth">Row Line Width</label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="tableRowLineWidth" value="" min="0" max="5" step="0.5" placeholder="Default">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                        <div class="styling-item">
+                            <label for="tableHeaderFontSize">Header Font Size</label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="tableHeaderFontSize" value="" min="10" max="24" placeholder="Default">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                        <div class="styling-item">
+                            <label for="tableBodyFontSize">Body Font Size</label>
+                            <div class="number-input-wrapper">
+                                <input type="number" id="tableBodyFontSize" value="" min="10" max="20" placeholder="Default">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="styling-actions">
+                        <button id="resetTableStyleBtn" class="btn btn-secondary btn-small">Reset to Global</button>
+                    </div>
+                </div>
+
+                <div class="columns-header">
+                    <h3>Columns</h3>
+                    <button id="addColumnBtn" class="btn btn-primary btn-small">+ Add Column</button>
+                </div>
+                <div id="columnsContainer" class="columns-container">
+                    <!-- Column rows will be dynamically added here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="deleteTableBtn" class="btn btn-danger">Delete Table</button>
+                <div class="modal-footer-right">
+                    <button id="cancelTableEditBtn" class="btn btn-secondary">Cancel</button>
+                    <button id="saveTableBtn" class="btn btn-primary">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SQL Modal -->
+    <div id="sqlModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Generated SQL</h2>
+                <button id="closeModalBtn" class="btn btn-close">&times;</button>
+            </div>
+            <div class="modal-options">
+                <label>
+                    SQL Dialect:
+                    <select id="sqlDialect">
+                        <option value="postgresql">PostgreSQL</option>
+                        <option value="mysql">MySQL</option>
+                        <option value="sqlite">SQLite</option>
+                    </select>
+                </label>
+                <label>
+                    <input type="checkbox" id="includeCreate" checked>
+                    Include CREATE statements
+                </label>
+                <label>
+                    <input type="checkbox" id="includeInsert" checked>
+                    Include INSERT statements (sample data)
+                </label>
+                <button id="regenerateSQLBtn" class="btn btn-secondary">Regenerate</button>
+            </div>
+            <div class="modal-body">
+                <div class="sql-tabs">
+                    <button class="sql-tab active" data-tab="combined">Combined</button>
+                    <button class="sql-tab" data-tab="create">CREATE Only</button>
+                    <button class="sql-tab" data-tab="insert">INSERT Only</button>
+                </div>
+                <div class="sql-output-container">
+                    <pre id="sqlOutput" class="sql-output"></pre>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="copySQLBtn" class="btn btn-primary">Copy to Clipboard</button>
+                <button id="downloadSQLBtn" class="btn btn-secondary">Download .sql</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sessions Modal -->
+    <div id="sessionsModal" class="modal">
+        <div class="modal-content sessions-modal">
+            <div class="modal-header">
+                <h2>Saved Sessions</h2>
+                <button id="closeSessionsBtn" class="btn btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="sessionsListEmpty" class="sessions-empty">
+                    <p>No saved sessions yet.</p>
+                    <p>Click "Save" to save your current session.</p>
+                </div>
+                <div id="sessionsList" class="sessions-list">
+                    <!-- Session items will be dynamically added here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="closeSessionsModalBtn" class="btn btn-secondary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Session Modal -->
+    <div id="renameSessionModal" class="modal">
+        <div class="modal-content rename-session-modal">
+            <div class="modal-header">
+                <h2>Rename Session</h2>
+                <button id="closeRenameSessionBtn" class="btn btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="rename-input-wrapper">
+                    <label for="sessionNameInput">Session Name:</label>
+                    <input type="text" id="sessionNameInput" class="text-input" placeholder="Enter session name">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelRenameBtn" class="btn btn-secondary">Cancel</button>
+                <button id="confirmRenameBtn" class="btn btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Detail Modal -->
+    <div id="sessionDetailModal" class="modal">
+        <div class="modal-content session-detail-modal">
+            <div class="modal-header">
+                <h2>Session: <span id="sessionDetailName"></span></h2>
+                <button id="closeSessionDetailBtn" class="btn btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="sessionPromptHistory" class="prompt-history">
+                    <!-- Prompt history items will be dynamically added here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="loadSessionFromDetailBtn" class="btn btn-primary">Load Session</button>
+                <button id="closeSessionDetailModalBtn" class="btn btn-secondary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="parser.js"></script>
+    <script src="renderer.js"></script>
+    <script src="sql-generator.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

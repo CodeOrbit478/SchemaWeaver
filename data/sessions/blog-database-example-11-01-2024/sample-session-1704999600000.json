@@ -1,0 +1,48 @@
+{
+  "id": "sample-session-1704999600000",
+  "name": "Blog Database Example",
+  "createdAt": "2024-01-11T10:00:00.000Z",
+  "updatedAt": "2024-01-11T10:30:00.000Z",
+  "schemaText": "Table Users\n  id: integer, primary key\n  email: varchar, unique\n  name: varchar\n  created_at: datetime\n\nTable Posts\n  id: integer, primary key\n  title: varchar\n  content: text\n  user_id: integer, foreign key -> Users.id\n  created_at: datetime\n\nTable Comments\n  id: integer, primary key\n  content: text\n  user_id: integer, foreign key -> Users.id\n  post_id: integer, foreign key -> Posts.id\n  created_at: datetime",
+  "prompts": [
+    {
+      "timestamp": "2024-01-11T10:00:00.000Z",
+      "prompt": "Table Users\n  id: integer, primary key\n  email: varchar, unique\n  name: varchar\n  created_at: datetime\n\nTable Posts\n  id: integer, primary key\n  title: varchar\n  content: text\n  user_id: integer, foreign key -> Users.id\n  created_at: datetime\n\nTable Comments\n  id: integer, primary key\n  content: text\n  user_id: integer, foreign key -> Users.id\n  post_id: integer, foreign key -> Posts.id\n  created_at: datetime",
+      "output": {
+        "tableCount": 3,
+        "relationshipCount": 2,
+        "tableNames": ["Users", "Posts", "Comments"]
+      }
+    }
+  ],
+  "positions": {
+    "Users": { "x": 50, "y": 50 },
+    "Posts": { "x": 350, "y": 50 },
+    "Comments": { "x": 200, "y": 250 }
+  },
+  "waypoints": {
+    "Posts-Users": { "midX": 200, "customY": 120 },
+    "Comments-Users": { "midX": 125, "customY": 200 },
+    "Comments-Posts": { "midX": 275, "customY": 200 }
+  },
+  "zoom": 1,
+  "pan": { "x": 0, "y": 0 },
+  "styles": {
+    "table": {
+      "headerBg": "#4F46E5",
+      "headerText": "#FFFFFF",
+      "bodyBg": "#FFFFFF",
+      "bodyText": "#1F2937",
+      "border": "#E5E7EB",
+      "borderRadius": 8,
+      "shadow": "rgba(0, 0, 0, 0.1)",
+      "width": 220,
+      "headerHeight": 36,
+      "rowHeight": 28,
+      "padding": 12,
+      "fontSize": 13,
+      "headerFontSize": 14,
+      "fontFamily": "system"
+    }
+  }
+}
